@@ -3,17 +3,21 @@
 /*
 | Runs during each Vercel build (composer script "vercel"): applies database
 | migrations and fills in starting content. The seeders only add what is
-| missing, so this is safe to run on every deploy. Skipped until the
-| database settings have been added to the Vercel project.
+| missing, so this is safe to run on every deploy. Without database
+| settings it builds a seeded SQLite file for preview mode instead.
 */
 
 require __DIR__.'/../bootstrap/vercel.php';
 
-if (getenv('DB_HOST') === false || getenv('DB_HOST') === '') {
-    fwrite(STDOUT, "[ppdo] DB_HOST is not set in the Vercel project: skipping migrations.\n");
-    exit(0);
+$artisan = escapeshellarg(dirname(__DIR__).'/artisan');
+
+if (PPDO_DB_MODE === 'preview') {
+    // No database configured: build a seeded SQLite file that ships with the function.
+    $file = dirname(__DIR__).'/database/vercel-preview.sqlite';
+    @unlink($file);
+    touch($file);
+    fwrite(STDOUT, "[ppdo] No database settings found: building the preview SQLite database.\n");
 }
 
-$artisan = escapeshellarg(dirname(__DIR__).'/artisan');
 passthru(PHP_BINARY." {$artisan} migrate --force --seed --no-interaction", $code);
 exit($code);

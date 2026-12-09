@@ -40,6 +40,33 @@ $defaults = [
     'MYSQL_ATTR_SSL_CA' => '/etc/pki/tls/certs/ca-bundle.crt',
 ];
 
+/*
+| Database: use DB_HOST / DB_URL when set (MySQL such as TiDB Cloud), or a Postgres URL from
+| a Vercel Marketplace store (Neon, Supabase). With neither, run in preview mode on a
+| SQLite copy of the seeded database made during the build: good for review, but
+| changes live only in one function instance and vanish on the next deploy.
+*/
+$has = fn (string $k): bool => ($v = getenv($k)) !== false && $v !== '';
+$previewDb = dirname(__DIR__).'/database/vercel-preview.sqlite';
+
+if ($has('DB_HOST') || $has('DB_URL')) {
+    define('PPDO_DB_MODE', 'external');
+} elseif ($has('POSTGRES_URL') || $has('DATABASE_URL')) {
+    define('PPDO_DB_MODE', 'external');
+    $defaults['DB_CONNECTION'] = 'pgsql';
+    $defaults['DB_URL'] = getenv('POSTGRES_URL') ?: getenv('DATABASE_URL');
+} else {
+    define('PPDO_DB_MODE', 'preview');
+    $defaults['DB_CONNECTION'] = 'sqlite';
+    $defaults['DB_DATABASE'] = PHP_SAPI === 'cli' ? $previewDb : "{$tmp}/database.sqlite";
+    $defaults['SESSION_DRIVER'] = 'cookie';
+    $defaults['CACHE_STORE'] = 'file';
+    unset($defaults['MYSQL_ATTR_SSL_CA']);
+    if (PHP_SAPI !== 'cli' && ! is_file("{$tmp}/database.sqlite") && is_file($previewDb)) {
+        @copy($previewDb, "{$tmp}/database.sqlite");
+    }
+}
+
 foreach ($defaults as $key => $value) {
     if (getenv($key) === false && ! isset($_ENV[$key]) && ! isset($_SERVER[$key])) {
         putenv("{$key}={$value}");

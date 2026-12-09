@@ -15,6 +15,10 @@ The project is already prepared for this:
 
 ---
 
+## Preview mode (no database yet)
+
+If no database settings are present, each build creates a SQLite copy of the seeded content, and the site runs from it. That is enough to review the design and click through everything, including staff sign-in. Messages sent through the contact form are kept only until that function instance is recycled. Add a real database (below) when you want data to stay. The next deploy switches over automatically.
+
 ## 1. Create the database (about 5 minutes)
 
 1. Sign up at **tidbcloud.com** and create a **Starter** instance. Choose **AWS / Singapore (ap-southeast-1)**.
@@ -45,7 +49,7 @@ npx vercel@latest          # answer the prompts and accept the defaults
 |---|---|
 | `APP_KEY` | A value starting with `base64:` (Claude provided one, or run `php artisan key:generate --show`) |
 | `APP_URL` | Your Vercel address, such as `https://ppdo-portal.vercel.app` |
-| `DB_HOST` | TiDB host |
+| `DB_HOST` | TiDB host (or skip all `DB_*` and connect a Neon Postgres store from Vercel → Storage; its `POSTGRES_URL` is picked up automatically) |
 | `DB_PORT` | `4000` |
 | `DB_DATABASE` | `ppdo` |
 | `DB_USERNAME` | TiDB user (with the prefix, such as `3AbCdEf.root`) |
