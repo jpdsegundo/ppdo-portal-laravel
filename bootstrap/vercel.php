@@ -26,6 +26,9 @@ $defaults = [
     'APP_ROUTES_CACHE' => "{$tmp}/routes.php",
     'APP_SERVICES_CACHE' => "{$tmp}/services.php",
     'VIEW_COMPILED_PATH' => "{$tmp}/storage/framework/views",
+    'APP_NAME' => 'PPDO Northern Samar',
+    // Vercel's own production address, unless APP_URL is set (for example to a custom domain).
+    'APP_URL' => ($host = getenv('VERCEL_PROJECT_PRODUCTION_URL')) ? "https://{$host}" : 'http://localhost',
     'APP_ENV' => 'production',
     'APP_DEBUG' => 'false',
     'LOG_CHANNEL' => 'stderr',
