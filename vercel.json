@@ -1,0 +1,29 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": null,
+    "installCommand": "echo 'React front end is prebuilt in public/build'",
+    "buildCommand": "echo 'React front end is prebuilt in public/build'",
+    "outputDirectory": "public",
+    "regions": ["sin1"],
+    "functions": {
+        "api/index.php": {
+            "runtime": "vercel-php@0.8.0",
+            "memory": 1024,
+            "maxDuration": 30,
+            "excludeFiles": "{node_modules/**,tests/**,resources/js/**,deploy/**,.github/**}"
+        }
+    },
+    "routes": [
+        {
+            "src": "/build/(.*)",
+            "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+            "dest": "/build/$1"
+        },
+        { "src": "/(img|fonts|css)/(.*)", "dest": "/$1/$2" },
+        {
+            "src": "/(favicon\\.ico|favicon-32\\.png|apple-touch-icon\\.png|icon-192\\.png|robots\\.txt)",
+            "dest": "/$1"
+        },
+        { "src": "/(.*)", "dest": "/api/index.php" }
+    ]
+}

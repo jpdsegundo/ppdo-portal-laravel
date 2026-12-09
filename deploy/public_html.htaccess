@@ -1,0 +1,11 @@
+# Use only if you CANNOT point the domain's document root at the project's public/ folder.
+# Upload the project into public_html/, then save this file as public_html/.htaccess.
+# It sends every request into public/ so .env, storage/ and vendor/ are never reachable.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
